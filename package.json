@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "bun run src/server/analyze.ts & vite",
     "server": "bun run src/server/analyze.ts",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
