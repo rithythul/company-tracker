@@ -1,73 +1,75 @@
-# React + TypeScript + Vite
+# Company Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Internal operations dashboard for managing clients, projects, finances, and venture goals.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Runtime:** Bun
+- **Frontend:** React 19 + TypeScript + Vite
+- **Styling:** Tailwind CSS v4
+- **Database:** Supabase (PostgreSQL)
+- **AI:** OpenRouter → Nvidia Nemotron 3 Super
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Dashboard Metrics** — live cash balance, MRR, uninvoiced work, survival runway with status badge
+- **Project Kanban** — delivery board across incoming → proposal → pipeline stages
+- **Client Ledger** — split view of flat-fee and hourly clients with real-time budget alerts
+- **Venture Goals** — progress bars for active sales targets and fundraising raise
+- **AI Brief** — on-load executive summary from Nemotron flagging pipeline delays, margin squeeze, and budget overruns
 
-## Expanding the ESLint configuration
+## Setup
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+**1. Install dependencies**
+```bash
+bun install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+**2. Configure environment**
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Copy `.env.local` and fill in your values:
+```
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_SERVICE_KEY=your-service-role-key
+OPENROUTER_API_KEY=your-openrouter-key
+SITE_URL=http://localhost:5173
+SITE_TITLE=Company Tracker
+```
+
+**3. Run database migrations**
+```bash
+# Paste supabase/migrations/0001_initial_schema.sql into the Supabase SQL editor
+# or use the Supabase CLI:
+supabase db push
+```
+
+**4. Start**
+```bash
+# Frontend (port 5173)
+bun run dev
+
+# AI analysis server (port 3001) — required for the AI Brief panel
+bun run server
+```
+
+## Project Structure
+
+```
+src/
+  components/
+    AIPanel.tsx          # AI executive brief banner
+    DashboardMetrics.tsx # Four KPI cards
+    OperationsGrid.tsx   # Kanban + ledger + goals grid
+    ui/card.tsx          # Base card primitive
+  lib/
+    supabase.ts          # Supabase client
+    utils.ts             # cn() helper
+  server/
+    analyze.ts           # Bun.serve() AI analysis endpoint
+supabase/
+  migrations/
+    0001_initial_schema.sql
 ```
